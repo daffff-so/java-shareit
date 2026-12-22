@@ -1,12 +1,18 @@
 package ru.practicum.shareit.item;
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
-/**
- * TODO Sprint add-controllers.
- */
 @RestController
 @RequestMapping("/items")
 public class ItemController {
+    private static final String USER_HEADER = "X-Sharer-User-Id";
+    private final ItemService service;
+    public ItemController(ItemService service) { this.service = service; }
+    @PostMapping public ItemDto create(@RequestHeader(USER_HEADER) long userId, @Valid @RequestBody ItemDto dto) { return service.create(userId, dto); }
+    @PatchMapping("/{itemId}") public ItemDto update(@RequestHeader(USER_HEADER) long userId, @PathVariable long itemId, @RequestBody ItemDto dto) { return service.update(userId, itemId, dto); }
+    @GetMapping("/{itemId}") public ItemDto get(@PathVariable long itemId) { return service.get(itemId); }
+    @GetMapping public List<ItemDto> getOwned(@RequestHeader(USER_HEADER) long userId) { return service.getOwned(userId); }
+    @GetMapping("/search") public List<ItemDto> search(@RequestParam String text) { return service.search(text); }
 }
