@@ -12,13 +12,20 @@ import java.util.Map;
 public class ErrorHandler {
     @ExceptionHandler(NotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    Map<String, String> notFound(NotFoundException e) { return Map.of("error", e.getMessage()); }
+    Map<String, String> notFound(NotFoundException exception) {
+        return Map.of("error", exception.getMessage());
+    }
 
     @ExceptionHandler(ConflictException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    Map<String, String> conflict(ConflictException e) { return Map.of("error", e.getMessage()); }
+    Map<String, String> conflict(ConflictException exception) {
+        return Map.of("error", exception.getMessage());
+    }
 
     @ExceptionHandler({IllegalArgumentException.class, MethodArgumentNotValidException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    Map<String, String> badRequest(Exception e) { return Map.of("error", "Некорректный запрос"); }
+    Map<String, String> badRequest() {
+        return Map.of("error", "Некорректный запрос");
+    }
 }
+
