@@ -46,5 +46,17 @@ class ShareItIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].description").value("Ударная дрель"));
     }
+
+    @Test
+    void rejectsNonPositiveIdentifiers() throws Exception {
+        mvc.perform(get("/users/0"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/items/-1"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/items").header("X-Sharer-User-Id", 0))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/items").header("X-Sharer-User-Id", "invalid"))
+                .andExpect(status().isBadRequest());
+    }
 }
 

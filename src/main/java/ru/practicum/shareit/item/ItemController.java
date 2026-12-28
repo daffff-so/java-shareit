@@ -1,6 +1,8 @@
 package ru.practicum.shareit.item;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@Validated
 @RequestMapping("/items")
 public class ItemController {
     private static final String USER_HEADER = "X-Sharer-User-Id";
@@ -24,25 +27,25 @@ public class ItemController {
     }
 
     @PostMapping
-    public ItemDto create(@RequestHeader(USER_HEADER) long userId,
+    public ItemDto create(@RequestHeader(USER_HEADER) @Positive long userId,
                           @Valid @RequestBody ItemDto dto) {
         return service.create(userId, dto);
     }
 
     @PatchMapping("/{itemId}")
-    public ItemDto update(@RequestHeader(USER_HEADER) long userId,
-                          @PathVariable long itemId,
+    public ItemDto update(@RequestHeader(USER_HEADER) @Positive long userId,
+                          @PathVariable @Positive long itemId,
                           @RequestBody ItemDto dto) {
         return service.update(userId, itemId, dto);
     }
 
     @GetMapping("/{itemId}")
-    public ItemDto get(@PathVariable long itemId) {
+    public ItemDto get(@PathVariable @Positive long itemId) {
         return service.get(itemId);
     }
 
     @GetMapping
-    public List<ItemDto> getOwned(@RequestHeader(USER_HEADER) long userId) {
+    public List<ItemDto> getOwned(@RequestHeader(USER_HEADER) @Positive long userId) {
         return service.getOwned(userId);
     }
 
