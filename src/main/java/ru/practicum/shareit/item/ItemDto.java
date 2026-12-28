@@ -2,6 +2,7 @@ package ru.practicum.shareit.item;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 
 public class ItemDto {
     private Long id;
@@ -11,6 +12,33 @@ public class ItemDto {
     private String description;
     @NotNull
     private Boolean available;
+    private BookingSummary lastBooking;
+    private BookingSummary nextBooking;
+    private List<CommentDto> comments;
+
+    public BookingSummary getLastBooking() {
+        return lastBooking;
+    }
+
+    public void setLastBooking(BookingSummary lastBooking) {
+        this.lastBooking = lastBooking;
+    }
+
+    public BookingSummary getNextBooking() {
+        return nextBooking;
+    }
+
+    public void setNextBooking(BookingSummary nextBooking) {
+        this.nextBooking = nextBooking;
+    }
+
+    public List<CommentDto> getComments() {
+        return comments;
+    }
+
+    public void setComments(List<CommentDto> comments) {
+        this.comments = comments;
+    }
 
     public ItemDto() {
     }

@@ -40,8 +40,15 @@ public class ItemController {
     }
 
     @GetMapping("/{itemId}")
-    public ItemDto get(@PathVariable @Positive long itemId) {
-        return service.get(itemId);
+    public ItemDto get(@RequestHeader(USER_HEADER) @Positive long userId, @PathVariable @Positive long itemId) {
+        return service.get(userId, itemId);
+    }
+
+    @PostMapping("/{itemId}/comment")
+    public CommentDto addComment(@RequestHeader(USER_HEADER) @Positive long userId,
+                                 @PathVariable @Positive long itemId,
+                                 @Valid @RequestBody CommentRequest request) {
+        return service.addComment(userId, itemId, request);
     }
 
     @GetMapping

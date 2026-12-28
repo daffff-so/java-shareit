@@ -7,7 +7,9 @@ public interface ItemService {
 
     ItemDto update(long userId, long itemId, ItemDto dto);
 
-    ItemDto get(long itemId);
+    ItemDto get(long userId, long itemId);
+
+    CommentDto addComment(long userId, long itemId, CommentRequest request);
 
     List<ItemDto> getOwned(long userId);
 
