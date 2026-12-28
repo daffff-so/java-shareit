@@ -1,2 +1,6 @@
 # java-shareit
-Template repository for Shareit project.
+
+Учебный сервис шеринга вещей. Первая итерация: пользователи и вещи, REST API и хранение данных в памяти.
+
+Запуск: `mvn spring-boot:run`  
+Тесты: `mvn test`
