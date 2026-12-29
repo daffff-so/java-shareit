@@ -1,9 +1,10 @@
 package ru.practicum.shareit.item;
 
-public final class ItemMapper {
-    private ItemMapper() {
-    }
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ItemMapper {
     public static ItemDto toDto(Item item) {
         return new ItemDto(
                 item.getId(),

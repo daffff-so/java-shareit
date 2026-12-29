@@ -10,11 +10,15 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import ru.practicum.shareit.booking.Booking;
 import ru.practicum.shareit.booking.BookingRepository;
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 
 import java.time.LocalDateTime;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -25,6 +29,8 @@ class BookingIntegrationTest {
     private ObjectMapper json;
     @Autowired
     private BookingRepository bookings;
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
 
     @Test
     void bookingRequiresOwnerApprovalAndRestrictsAccess() throws Exception {
@@ -63,6 +69,27 @@ class BookingIntegrationTest {
         mvc.perform(get("/items/{id}", item).header("X-Sharer-User-Id", owner))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.comments[0].text").value("Good"))
                 .andExpect(jsonPath("$.lastBooking.id").value(booking));
+
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+        mvc.perform(get("/items").header("X-Sharer-User-Id", owner))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].lastBooking.id").value(booking))
+                .andExpect(jsonPath("$[0].comments[0].text").value("Good"));
+        long singleItemQueries = statistics.getPrepareStatementCount();
+
+        mvc.perform(post("/items").header("X-Sharer-User-Id", owner)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Saw\",\"description\":\"Tool\",\"available\":true}"))
+                .andExpect(status().isOk());
+        statistics.clear();
+        mvc.perform(get("/items").header("X-Sharer-User-Id", owner))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].lastBooking.id").value(booking))
+                .andExpect(jsonPath("$[0].comments[0].text").value("Good"))
+                .andExpect(jsonPath("$[1].comments.length()").value(0));
+        assertEquals(singleItemQueries, statistics.getPrepareStatementCount());
+        statistics.setStatisticsEnabled(false);
     }
 
     private long createUser(String email) throws Exception {

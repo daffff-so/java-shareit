@@ -9,9 +9,10 @@ import ru.practicum.shareit.booking.BookingRepository;
 import ru.practicum.shareit.booking.BookingStatus;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
-import java.util.Comparator;
-
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -80,8 +81,33 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public List<ItemDto> getOwned(long userId) {
         requireUser(userId);
-        return items.findByOwnerId(userId).stream()
-                .map(item -> detailed(item, userId))
+        List<Item> owned = items.findByOwnerId(userId);
+        if (owned.isEmpty()) {
+            return List.of();
+        }
+        List<Long> ids = owned.stream().map(Item::getId).toList();
+        LocalDateTime now = LocalDateTime.now();
+        Map<Long, List<CommentDto>> commentsByItem = comments.findForItems(ids).stream()
+                .collect(Collectors.groupingBy(comment -> comment.getItem().getId(),
+                        Collectors.mapping(this::commentDto, Collectors.toList())));
+        Map<Long, Booking> lastByItem = bookings.findLastForItems(ids, BookingStatus.APPROVED, now).stream()
+                .collect(Collectors.toMap(booking -> booking.getItem().getId(), Function.identity(), (a, b) -> a));
+        Map<Long, Booking> nextByItem = bookings.findNextForItems(ids, BookingStatus.APPROVED, now).stream()
+                .collect(Collectors.toMap(booking -> booking.getItem().getId(), Function.identity(), (a, b) -> a));
+        return owned.stream()
+                .map(item -> {
+                    ItemDto dto = ItemMapper.toDto(item);
+                    dto.setComments(commentsByItem.getOrDefault(item.getId(), List.of()));
+                    Booking last = lastByItem.get(item.getId());
+                    Booking next = nextByItem.get(item.getId());
+                    if (last != null) {
+                        dto.setLastBooking(summary(last));
+                    }
+                    if (next != null) {
+                        dto.setNextBooking(summary(next));
+                    }
+                    return dto;
+                })
                 .toList();
     }
 
@@ -110,7 +136,7 @@ public class ItemServiceImpl implements ItemService {
             all.stream().filter(booking -> !booking.getStart().isAfter(now)).findFirst()
                     .ifPresent(booking -> dto.setLastBooking(summary(booking)));
             all.stream().filter(booking -> booking.getStart().isAfter(now))
-                    .min(Comparator.comparing(Booking::getStart))
+                    .min(java.util.Comparator.comparing(Booking::getStart))
                     .ifPresent(booking -> dto.setNextBooking(summary(booking)));
         }
         return dto;
